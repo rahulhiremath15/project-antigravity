@@ -1,0 +1,68 @@
+{
+    "nodes": [
+        {
+            "id": "AUDIT-LOG.cbl",
+            "type": "program",
+            "description": "A subroutine responsible for writing an audit log entry, typically to a VSAM dataset or tape. It receives an account ID as input."
+        },
+        {
+            "id": "BANK-MAIN.cbl",
+            "type": "program",
+            "description": "The main batch process for nightly updates. It orchestrates the processing of customer data, including calling subroutines for interest calculation and conditional auditing."
+        },
+        {
+            "id": "CALC-INT.cbl",
+            "type": "program",
+            "description": "A subroutine that calculates interest for a given account based on its balance, applying specific business rules and overrides."
+        }
+    ],
+    "edges": [
+        {
+            "source": "BANK-MAIN.cbl",
+            "target": "CALC-INT.cbl",
+            "interaction": "CALL 'CALC-INT' USING LINK-DATA"
+        },
+        {
+            "source": "BANK-MAIN.cbl",
+            "target": "AUDIT-LOG.cbl",
+            "interaction": "CALL 'AUDIT-LOG' USING LNK-ACC-ID"
+        }
+    ],
+    "business_rules": [
+        {
+            "file": "AUDIT-LOG.cbl",
+            "rule": "An audit log entry is generated and displayed for a specific account ID.",
+            "severity": "HIGH"
+        },
+        {
+            "file": "BANK-MAIN.cbl",
+            "rule": "Accounts where calculated interest exceeds 100.00 are flagged as 'HIGH INTEREST ACCOUNT DETECTED' and trigger an audit log entry.",
+            "severity": "HIGH"
+        },
+        {
+            "file": "BANK-MAIN.cbl",
+            "rule": "Modification of the 'WS-FLAGS' structure requires consulting 'BOB'.",
+            "severity": "LOW"
+        },
+        {
+            "file": "CALC-INT.cbl",
+            "rule": "Interest is calculated at 7% for balances greater than 10000.00, and 3% for balances 10000.00 or less.",
+            "severity": "HIGH"
+        },
+        {
+            "file": "CALC-INT.cbl",
+            "rule": "Account ID 999999999 (CEO account) receives a hardcoded interest amount of 50000.00, overriding the standard calculation.",
+            "severity": "HIGH"
+        },
+        {
+            "file": "CALC-INT.cbl",
+            "rule": "Historical Rule (commented): Savings accounts received 5% interest before 1990.",
+            "severity": "LOW"
+        },
+        {
+            "file": "CALC-INT.cbl",
+            "rule": "Future Rule (commented): A rule was added in 1999 to check for VIP status.",
+            "severity": "LOW"
+        }
+    ]
+}

@@ -1,0 +1,48 @@
+{
+    "nodes": [
+        {
+            "id": "AUDIT-LOG.cbl",
+            "type": "program",
+            "description": "Logs account activity, simulating a write to an audit tape for a given account ID."
+        },
+        {
+            "id": "BANK-MAIN.cbl",
+            "type": "program",
+            "description": "Main batch process for nightly updates. Simulates reading a transaction, orchestrates calls to subroutines for interest calculation and conditional audit logging."
+        },
+        {
+            "id": "CALC-INT.cbl",
+            "type": "program",
+            "description": "Calculates interest for an account based on balance tiers and applies specific overrides for certain accounts."
+        }
+    ],
+    "edges": [
+        {
+            "source": "BANK-MAIN.cbl",
+            "target": "CALC-INT.cbl",
+            "interaction": "CALL 'CALC-INT'"
+        },
+        {
+            "source": "BANK-MAIN.cbl",
+            "target": "AUDIT-LOG.cbl",
+            "interaction": "CALL 'AUDIT-LOG'"
+        }
+    ],
+    "business_rules": [
+        {
+            "file": "CALC-INT.cbl",
+            "rule": "Interest calculation: Accounts with a balance greater than 10000.00 receive 7% interest, otherwise they receive 3% interest.",
+            "severity": "HIGH"
+        },
+        {
+            "file": "CALC-INT.cbl",
+            "rule": "Hardcoded override: Account ID 999999999 (CEO account) is assigned a fixed interest amount of 50000.00, overriding the standard calculation.",
+            "severity": "HIGH"
+        },
+        {
+            "file": "BANK-MAIN.cbl",
+            "rule": "Audit trigger: If the calculated interest for an account exceeds 100.00, the account is flagged and an entry is written to the audit log.",
+            "severity": "HIGH"
+        }
+    ]
+}
